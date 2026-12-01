@@ -123,5 +123,76 @@
     var ty = typeOf(e.target); remember(find(e.target.dataset.name, ty), ty);
   }, true);
 
+
+  /* Premium button micro-interactions: pointer spotlight, click ripple and
+     a short visual acknowledgement when a verified download action is chosen. */
+  var tactileSelector = ".btn, .open-link:not(.download-unavailable), .round.go, .site-open, .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip, .sc-chip, .sc-seg button";
+
+  function tactileControl(target) {
+    return target && target.closest ? target.closest(tactileSelector) : null;
+  }
+
+  function setSpotlight(control, clientX, clientY) {
+    var rect = control.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    var y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    control.style.setProperty("--mx", (x / rect.width * 100).toFixed(2) + "%");
+    control.style.setProperty("--my", (y / rect.height * 100).toFixed(2) + "%");
+  }
+
+  function addRipple(control, clientX, clientY) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var rect = control.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var diameter = Math.ceil(Math.max(rect.width, rect.height) * 2.15);
+    var x = Number.isFinite(clientX) ? clientX - rect.left : rect.width / 2;
+    var y = Number.isFinite(clientY) ? clientY - rect.top : rect.height / 2;
+    var ripple = document.createElement("span");
+    ripple.className = "sc-ripple";
+    if (control.matches(".btn.play, .modal-action.primary, .round.go")) ripple.classList.add("sc-ripple--dark");
+    ripple.setAttribute("aria-hidden", "true");
+    ripple.style.width = diameter + "px";
+    ripple.style.height = diameter + "px";
+    ripple.style.left = (x - diameter / 2) + "px";
+    ripple.style.top = (y - diameter / 2) + "px";
+    control.appendChild(ripple);
+    ripple.addEventListener("animationend", function () { ripple.remove(); }, { once: true });
+    window.setTimeout(function () { if (ripple.isConnected) ripple.remove(); }, 1000);
+  }
+
+  document.addEventListener("pointermove", function (event) {
+    if (event.pointerType === "touch") return;
+    var control = tactileControl(event.target);
+    if (control) setSpotlight(control, event.clientX, event.clientY);
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", function (event) {
+    if (!event.isPrimary || (event.button != null && event.button !== 0)) return;
+    var control = tactileControl(event.target);
+    if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
+    setSpotlight(control, event.clientX, event.clientY);
+    addRipple(control, event.clientX, event.clientY);
+  }, { passive: true });
+
+  /* Keyboard activation has no pointerdown; provide a centered ripple for it. */
+  document.addEventListener("click", function (event) {
+    if (event.detail !== 0) return;
+    var control = tactileControl(event.target);
+    if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
+    addRipple(control);
+  }, true);
+
+  document.addEventListener("click", function (event) {
+    var download = event.target.closest && event.target.closest(".open-link.download-link:not(.download-unavailable)");
+    if (!download || download.matches(":disabled, [aria-disabled='true']")) return;
+    download.classList.add("is-started");
+    if (download._scStartedTimer) window.clearTimeout(download._scStartedTimer);
+    download._scStartedTimer = window.setTimeout(function () {
+      download.classList.remove("is-started");
+      download._scStartedTimer = null;
+    }, 1100);
+  }, true);
+
   paint(); apply();
 })();
