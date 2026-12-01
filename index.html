@@ -70,13 +70,6 @@ footer{text-align:center;color:#666;padding:30px 4% 44px;font-size:12px}footer .
 .search{border-color:rgba(255,255,255,.22);background:rgba(0,0,0,.56);border-radius:8px;backdrop-filter:blur(8px)}
 .search input{width:clamp(100px,17vw,185px);opacity:1;margin-left:8px}
 .search.open input{width:clamp(110px,18vw,190px);opacity:1;margin-left:8px}
-.catalog-tools{margin:0 4% 18px;display:grid;gap:13px;justify-items:center}
-.filter-chips{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
-.filter-chip{border:1px solid #414141;background:#202020;color:#cfcfcf;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:750}
-.filter-chip:hover,.filter-chip.active{background:#fff;color:#111;border-color:#fff}
-.catalog-selects{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.catalog-selects label{display:flex;align-items:center;gap:7px;color:#aaa;font-size:11px}
-.catalog-selects select{max-width:100%;border:1px solid #414141;background:#202020;color:#eee;border-radius:8px;padding:9px 11px;font-size:12px}
 .card .more .lang{font-size:10px;letter-spacing:.02em;color:#bdbdbd}
 .detail-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px}
 .detail-modal.open{display:flex}
@@ -549,24 +542,6 @@ button, a, select { touch-action: manipulation; }
   </div>
 </div>
 
-<section class="catalog-tools" aria-label="Catalog filters and sorting">
-  <div class="filter-chips" role="group" aria-label="Quick filters">
-    <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All listings</button>
-    <button class="filter-chip" type="button" data-filter="new" aria-pressed="false">New</button>
-    <button class="filter-chip" type="button" data-filter="anime" aria-pressed="false">Anime</button>
-    <button class="filter-chip" type="button" data-filter="download" aria-pressed="false">Downloadable apps</button>
-  </div>
-  <div class="catalog-selects">
-    <label for="adFilter">Ad level
-      <select id="adFilter"><option value="all">Any listing</option><option value="none">Listed as no/minimal ads</option><option value="less">Listed as less ads</option><option value="more">Listed as more ads</option></select>
-    </label>
-    <label for="sortSelect">Sort by
-      <select id="sortSelect"><option value="score">Mahi score</option><option value="popular">Popularity index</option><option value="newest">Newest first</option><option value="name">Name A–Z</option></select>
-    </label>
-    <button id="installApp" class="install-app" type="button" hidden>Install StreamCloud</button>
-  </div>
-</section>
-
 <main>
   <div id="sitesView" class="view active" role="tabpanel" aria-labelledby="websitesTab" tabindex="0"></div>
   <div id="appsView" class="view" role="tabpanel" aria-labelledby="movieAppsTab" tabindex="0"></div>
@@ -916,9 +891,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
 (function(){
   const modal=document.getElementById("detailModal");
   const search=document.getElementById("q");
-  const adFilter=document.getElementById("adFilter");
-  const sortSelect=document.getElementById("sortSelect");
-  let mode="sites",filter="all",sort="score",current=null,currentList="sites",lastFocus=null,statusEntries={};
+  let mode="sites",current=null,currentList="sites",lastFocus=null,statusEntries={};
   const allData=()=>mode==="sites"?S:mode==="gaming"?G:mode==="tv"?TV:A.concat(M);
   const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const ratingKey=item=>"mahiflix-rating:"+slug(item.name);
@@ -963,23 +936,13 @@ document.getElementById("yr").textContent=new Date().getFullYear();
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   }
   function matches(item){
-    const q=(search.value||"").trim().toLowerCase(),hay=[item.name,item.domain,item.desc,item.url].join(" ").toLowerCase();
-    if(q&&!hay.includes(q))return false;
-    if(filter==="new"&&!item.new)return false;
-    if(filter==="anime"&&!/anime/i.test(item.name+" "+item.desc))return false;
-    if(adFilter.value==="none"&&item.ads!==0)return false;
-    if(adFilter.value==="less"&&item.ads!==1)return false;
-    if(adFilter.value==="more"&&item.ads!==2)return false;
-    return true;
+    const q=(search.value||"").trim().toLowerCase();
+    const hay=[item.name,item.domain,item.desc,item.url].join(" ").toLowerCase();
+    return !q||hay.includes(q);
   }
   function render(){
-    const tools=document.querySelector(".catalog-tools");
-    if(tools) tools.hidden = mode==="sites" && S.length===0;
     const data=allData().filter(matches).filter(item=>mode==="sites"?!item.appType:mode==="gaming"?item.appType==="gaming":mode==="tv"?item.appType==="tv":mode==="apps"?item.appType==="movie":item.appType==="music");
-    if(sort==="popular")data.sort((a,b)=>b.pop-a.pop);
-    else if(sort==="newest")data.sort((a,b)=>Number(b.new)-Number(a.new)||qualityScore(b)-qualityScore(a));
-    else if(sort==="name")data.sort((a,b)=>a.name.localeCompare(b.name));
-    else data.sort((a,b)=>qualityScore(b)-qualityScore(a));
+    data.sort((a,b)=>qualityScore(b)-qualityScore(a));
     const typed=data.map(item=>Object.assign({},item,{kind:mode==="sites"||mode==="gaming"?"site":"app"}));
     const target=document.getElementById(mode==="sites"?"sitesView":mode==="gaming"?"gamingView":mode==="tv"?"tvView":mode==="music"?"musicView":"appsView");
     if(mode==="sites"){
@@ -987,7 +950,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
     }else if(mode==="gaming"){
       target.innerHTML=typed.length?rowHTML("Gaming Websites",typed,{kind:"site",note:"Browser games and gaming websites · Use third-party sites cautiously"}):"";
     }else if(mode==="apps"){
-      target.innerHTML=typed.length?rowHTML("Movie Apps",typed,{kind:"app",note:"Official pages & verified downloads · Scores are estimates"}):"";
+      target.innerHTML=typed.length?rowHTML("Apps",typed,{kind:"app",note:"Official pages & verified downloads · Scores are estimates"}):"";
     }else if(mode==="music"){
       target.innerHTML=typed.length?rowHTML("Music Apps",typed,{kind:"app",note:"Direct app downloads"}):"";
     }else if(mode==="tv"){
@@ -1001,7 +964,6 @@ document.getElementById("yr").textContent=new Date().getFullYear();
     document.getElementById("gamingView").classList.toggle("active",mode==="gaming");
     document.getElementById("tvView").classList.toggle("active",mode==="tv");
     document.querySelectorAll(".mode").forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on))});
-    document.querySelectorAll(".filter-chip").forEach(b=>{const on=b.dataset.filter===filter;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
     target.querySelectorAll(".card").forEach((c,i)=>{
       c.style.animationDelay=Math.min(i,8)*35+"ms";
       const fav=c.querySelector(".fav"),item=typed.find(x=>x.name.toLowerCase()===c.dataset.name);
@@ -1045,19 +1007,12 @@ document.getElementById("yr").textContent=new Date().getFullYear();
     if(current)updateDetailStatus();
   }
   window.STREAMCLOUD_SET_MODE = function(nextMode){
-    mode = nextMode; filter = "all"; adFilter.value = "all"; search.value = ""; render();
+    mode = nextMode; search.value = ""; render();
   };
   document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{
-    mode=b.dataset.mode;filter="all";adFilter.value="all";search.value="";render();
+    mode=b.dataset.mode;search.value="";render();
   }));
-  document.querySelectorAll(".filter-chip").forEach(b=>b.addEventListener("click",()=>{
-    filter=b.dataset.filter;
-    if(filter==="download"){mode="apps";filter="all"}
-    else if(filter==="anime"&&!S.some(item=>/anime/i.test(item.name+" "+item.desc)))mode="apps";
-    render();
-  }));
-  search.addEventListener("input",render);adFilter.addEventListener("change",render);
-  sortSelect.addEventListener("change",()=>{sort=sortSelect.value;render()});
+  search.addEventListener("input",render);
   document.addEventListener("click",function(e){
     const fav=e.target.closest(".fav");
     if(fav){
@@ -1137,33 +1092,6 @@ document.getElementById("yr").textContent=new Date().getFullYear();
 </script>
 <script>
 (function(){
-  var installButton=document.getElementById("installApp");
-  var installPrompt=null;
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  if(isIOS&&!navigator.standalone){
-    installButton.hidden=false;
-    installButton.textContent="How to Install";
-    installButton.dataset.iosInstall="true";
-  }
-  window.addEventListener("beforeinstallprompt",function(event){
-    event.preventDefault();
-    installPrompt=event;
-    installButton.hidden=false;
-  });
-  installButton.addEventListener("click",async function(){
-    if(installButton.dataset.iosInstall==="true"){
-      window.alert("To install StreamCloud on iPhone: open this site in Safari, tap Share, then choose Add to Home Screen.");
-      return;
-    }
-    if(!installPrompt)return;
-    try{
-      await installPrompt.prompt();
-      await installPrompt.userChoice;
-    }catch(e){}
-    installPrompt=null;
-    installButton.hidden=true;
-  });
-  window.addEventListener("appinstalled",function(){installButton.hidden=true;installPrompt=null});
   if("serviceWorker" in navigator && location.protocol!=="file:"){
     window.addEventListener("load",function(){
       navigator.serviceWorker.register("./sw.js").catch(function(){});
