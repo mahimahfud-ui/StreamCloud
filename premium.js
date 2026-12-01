@@ -161,10 +161,20 @@
     window.setTimeout(function () { if (ripple.isConnected) ripple.remove(); }, 1000);
   }
 
+  /* Batch pointer spotlight work to one layout read/write per animation frame. */
+  var spotlightFrame = 0, spotlightPointer = null;
   document.addEventListener("pointermove", function (event) {
     if (event.pointerType === "touch") return;
-    var control = tactileControl(event.target);
-    if (control) setSpotlight(control, event.clientX, event.clientY);
+    spotlightPointer = { target: event.target, x: event.clientX, y: event.clientY };
+    if (spotlightFrame) return;
+    spotlightFrame = window.requestAnimationFrame(function () {
+      spotlightFrame = 0;
+      var pointer = spotlightPointer;
+      spotlightPointer = null;
+      if (!pointer || !pointer.target || !pointer.target.isConnected) return;
+      var control = tactileControl(pointer.target);
+      if (control) setSpotlight(control, pointer.x, pointer.y);
+    });
   }, { passive: true });
 
   document.addEventListener("pointerdown", function (event) {
