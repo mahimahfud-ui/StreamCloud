@@ -14,3 +14,220 @@ body{scrollbar-width:thin;scrollbar-color:#3a3a3a transparent}
 :where(button,a,.card){-webkit-tap-highlight-color:transparent}
 :where(h1,h2,h3){text-wrap:balance}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ==========================================================================
+   StreamCloud — premium animated buttons
+   Added from the supplied UI polish snippet. Loaded as the final CSS layer.
+   ========================================================================== */
+
+@property --sc-angle { syntax: "<angle>";  inherits: false; initial-value: 0deg; }
+@property --sc-spot  { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+:root { --sc-bez: cubic-bezier(.22, 1, .36, 1); }
+
+/* 1 — shared base: clipping, stacking, transitions, sheen layer ------------ */
+html body :is(.btn, .open-link:not(.download-unavailable), .round.go, .site-open,
+              .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip,
+              .sc-chip, .sc-seg button) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+  transition:
+    transform .4s var(--sc-bez),
+    box-shadow .4s var(--sc-bez),
+    background-color .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    --sc-spot .35s ease;
+}
+
+html body :is(.btn, .open-link:not(.download-unavailable), .round.go, .site-open,
+              .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip,
+              .sc-chip, .sc-seg button)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, rgba(255,255,255,.5) 50%, transparent 68%);
+  transform: translateX(-130%);
+}
+
+/* 2 — hover (mouse only) + press (mouse and touch) ------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.btn, .open-link:not(.download-unavailable), .round.go, .site-open,
+                .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip,
+                .sc-chip, .sc-seg button):hover {
+    --sc-spot: 1;
+    transform: translateY(-2px);
+  }
+  html body :is(.btn, .open-link:not(.download-unavailable), .round.go, .site-open,
+                .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip,
+                .sc-chip, .sc-seg button):hover::before {
+    transform: translateX(130%);
+    transition: transform .9s var(--sc-bez);
+  }
+}
+html body :is(.btn, .open-link:not(.download-unavailable), .round.go, .site-open,
+              .modal-action, .wl-open, .install-app, .sc-reset, .filter-chip,
+              .sc-chip, .sc-seg button):active {
+  transform: translateY(0) scale(.955);
+  transition-duration: .12s;
+}
+
+/* 3 — primary / white buttons --------------------------------------------- */
+html body :is(.btn.play, .modal-action.primary, .round.go) {
+  color: #09090b;
+  border-color: rgba(255,255,255,.9);
+  background-color: #fff;
+  background-image:
+    radial-gradient(130px circle at var(--mx) var(--my), rgba(229,9,20,calc(var(--sc-spot) * .22)), transparent 70%),
+    linear-gradient(180deg, #fff 0%, #e8e8ee 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(0,0,0,.35);
+}
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.btn.play, .modal-action.primary, .round.go):hover {
+    box-shadow: inset 0 1px 0 #fff, 0 14px 34px rgba(255,255,255,.16), 0 6px 18px rgba(229,9,20,.25);
+  }
+}
+
+/* 4 — brand-red buttons: Download, My Watchlist, Install ------------------- */
+html body :is(.open-link.download-link:not(.download-unavailable), .wl-open, .install-app) {
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background-color: #e50914;
+  background-image:
+    radial-gradient(120px circle at var(--mx) var(--my), rgba(255,255,255,calc(var(--sc-spot) * .32)), transparent 65%),
+    linear-gradient(135deg, #ff4b55 0%, #e50914 55%, #a1050d 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 22px rgba(229,9,20,.38);
+}
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.open-link.download-link:not(.download-unavailable), .wl-open, .install-app):hover {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 14px 34px rgba(229,9,20,.55);
+  }
+}
+
+/* Download: sheen sweeps by itself every few seconds, faster on hover */
+html body .open-link.download-link:not(.download-unavailable)::before {
+  animation: sc-sheen-idle 6s var(--sc-bez) 1.4s infinite;
+}
+html body .track > .card:nth-child(3n+2) .open-link.download-link::before { animation-delay: 2.6s; }
+html body .track > .card:nth-child(3n+3) .open-link.download-link::before { animation-delay: 3.8s; }
+@media (hover: hover) and (pointer: fine) {
+  html body .open-link.download-link:not(.download-unavailable):hover::before { animation: none; }
+}
+@keyframes sc-sheen-idle {
+  0%, 72% { transform: translateX(-130%); }
+  100%    { transform: translateX(130%); }
+}
+
+/* Download arrow bounces on hover */
+html body .download-link > span[aria-hidden="true"]:not(.sc-ripple) {
+  display: inline-block;
+  transition: transform .3s var(--sc-bez);
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .download-link:hover > span[aria-hidden="true"]:not(.sc-ripple) {
+    animation: sc-arrow .9s var(--sc-bez) infinite;
+  }
+}
+@keyframes sc-arrow {
+  0%, 100% { transform: translateY(-1px); }
+  50%      { transform: translateY(3px); }
+}
+
+/* Click feedback: button turns green for a moment (set by premium.js) */
+html body .open-link.download-link.is-started:not(.download-unavailable) {
+  background-image: linear-gradient(135deg, #3ddc84 0%, #1db563 55%, #119a52 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 28px rgba(29,181,99,.5);
+}
+
+/* 5 — glass buttons with a spinning light border --------------------------- */
+html body :is(.btn.info, .secondary-link, .modal-action:not(.primary)) {
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background-color: rgba(255,255,255,.06);
+  background-image: radial-gradient(120px circle at var(--mx) var(--my), rgba(255,255,255,calc(var(--sc-spot) * .14)), transparent 70%);
+}
+html body :is(.btn.info, .secondary-link, .modal-action:not(.primary))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--sc-angle), transparent 0 55%, #ff4b55 75%, #fff 90%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity .35s ease;
+  animation: sc-spin 2.6s linear infinite paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.btn.info, .secondary-link, .modal-action:not(.primary)):hover::after {
+    opacity: 1;
+    animation-play-state: running;
+  }
+}
+@keyframes sc-spin { to { --sc-angle: 360deg; } }
+
+/* Hero / finale pill shapes */
+html body .btn { border-radius: 999px; padding: 13px 28px; }
+
+/* 6 — chips, segmented toggle, reset -------------------------------------- */
+html body :is(.filter-chip, .sc-chip, .sc-seg button, .sc-reset) {
+  background-image: radial-gradient(90px circle at var(--mx) var(--my), rgba(255,255,255,calc(var(--sc-spot) * .14)), transparent 70%);
+}
+html body :is(.filter-chip.active, .sc-chip.on, .sc-seg button[aria-pressed="true"]) {
+  box-shadow: 0 6px 20px rgba(255,255,255,.16);
+}
+
+/* 7 — small round controls ------------------------------------------------- */
+html body :is(.round:not(.go), .fav) { transition: transform .35s var(--sc-bez), box-shadow .3s ease, border-color .2s ease, background-color .2s ease; }
+html body .fav svg { transition: transform .4s var(--sc-bez); }
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.round:not(.go), .fav):hover { transform: scale(1.1); border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+  html body .fav:hover svg { transform: rotate(90deg); }
+  html body :is(.modal-close, .wl-x):hover { transform: rotate(90deg) scale(1.06); }
+  html body .admin-icon:hover { box-shadow: 0 0 0 6px rgba(229,9,20,.12), 0 10px 28px rgba(229,9,20,.35); }
+  html body .rating-stars button:hover { transform: scale(1.25) rotate(-6deg); color: #f5c518; }
+}
+html body :is(.round:not(.go), .fav):active { transform: scale(.92); }
+html body .fav[data-on="1"] { box-shadow: 0 6px 18px rgba(255,59,69,.45); }
+html body .rating-stars button { transition: transform .25s var(--sc-bez), color .2s ease, filter .25s ease; }
+html body .rating-stars button.selected { filter: drop-shadow(0 0 6px rgba(245,197,24,.6)); }
+
+/* 8 — click ripple (span added by premium.js) ------------------------------ */
+.sc-ripple {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%);
+  transform: scale(0);
+  opacity: .9;
+  animation: sc-ripple .65s var(--sc-bez) forwards;
+}
+.sc-ripple--dark { background: radial-gradient(circle, rgba(229,9,20,.32), rgba(229,9,20,0) 70%); }
+@keyframes sc-ripple { to { transform: scale(1); opacity: 0; } }
+
+/* 9 — performance + accessibility ----------------------------------------- */
+.is-scrolling .open-link::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.btn, .open-link, .round.go, .site-open, .modal-action, .wl-open,
+                .install-app, .sc-reset, .filter-chip, .sc-chip, .sc-seg button)::before,
+  html body :is(.btn.info, .secondary-link, .modal-action)::after,
+  html body .download-link > span { animation: none !important; transition: none !important; }
+  html body :is(.btn, .open-link, .round, .fav, .modal-action, .wl-open, .install-app,
+                .sc-reset, .filter-chip, .sc-chip, .sc-seg button):hover { transform: none !important; }
+  .sc-ripple { display: none; }
+}
