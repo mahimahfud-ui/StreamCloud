@@ -949,7 +949,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
       target.innerHTML=typed.length?rowHTML("TV Apps",typed,{kind:"app",note:"TV and Android TV apps"}):"";
     }
     document.getElementById("empty").style.display=typed.length?"none":"block";
-    document.getElementById("empty").textContent=search.value?"No listings matched your search. Try another name or filter.":mode==="sites"&&!S.length?"No websites are listed yet. Please check back soon.":mode==="tv"?"TV Apps are ready. Listings will appear here when real TV apps are added.":"No listings match these filters.";
+    document.getElementById("empty").textContent=search.value?"No listings matched your search. Try another name.":mode==="sites"&&!S.length?"No websites are listed yet. Please check back soon.":mode==="tv"?"TV Apps are ready. Listings will appear here when real TV apps are added.":"No listings available in this category.";
     document.getElementById("sitesView").classList.toggle("active",mode==="sites");
     document.getElementById("appsView").classList.toggle("active",mode==="apps");
     document.getElementById("musicView").classList.toggle("active",mode==="music");
@@ -1060,12 +1060,10 @@ document.getElementById("yr").textContent=new Date().getFullYear();
     }catch(e){}
   });
   // Shared mode setter for the dynamically-created Music Apps tab in cinema/categories.js.
-  // Keep mode, filters, active tabs and rendered data in sync through the original renderer.
+  // Keep category tabs and rendered data in sync through the original renderer.
   window.STREAMCLOUD_SET_MODE = function(nextMode){
     if(!["sites","apps","music","gaming","tv"].includes(nextMode)) return;
     mode=nextMode;
-    filter="all";
-    adFilter.value="all";
     search.value="";
     render();
   };
