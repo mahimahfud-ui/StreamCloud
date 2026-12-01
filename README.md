@@ -53,3 +53,14 @@ Recommendations are maintained manually in `data/recommendations.json`. The Webs
 - With repository access connected in ChatGPT, you can simply ask: **“Add [title] ([year]) to StreamCloud recommendations as a movie/web series, verify the basic details and poster URL, update `data/recommendations.json`, and commit to `main`.”**
 
 Ratings, summaries and season counts are manually maintained snapshots and may need edits over time. Poster images are loaded from the URLs recorded in the JSON file.
+
+## Cloudflare Pages deployment
+
+This repository is a static site served directly from the repository root. For Cloudflare Pages, connect the `main` branch and use:
+
+- Framework preset: None
+- Root directory: `/`
+- Build command: `npm run build`
+- Build output directory: `.`
+
+The build script runs the repository validation checks; it does not generate a separate `dist` folder. Do not use `npx wrangler deploy` as a Pages deploy command. Cloudflare Pages handles publishing after the build completes.
