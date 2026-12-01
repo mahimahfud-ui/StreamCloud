@@ -488,6 +488,240 @@ button, a, select { touch-action: manipulation; }
 }
 </style>
 
+<style id="premium-category-ui">
+.mode-wrap{
+  position:relative;
+  z-index:15;
+  margin:-26px 4% 34px;
+  display:block;
+}
+.category-panel{
+  --category-accent:var(--red,#e50914);
+  position:relative;
+  width:min(1180px,100%);
+  margin:0 auto;
+  padding:18px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.105);
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(229,9,20,.13),transparent 42%),
+    linear-gradient(145deg,rgba( thirty,30,33,.96),rgba(13,13,15,.985));
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(229,9,20,.13),transparent 42%),
+    linear-gradient(145deg,rgba(30,30,33,.96),rgba(13,13,15,.985));
+  box-shadow:0 22px 65px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+}
+.category-panel::before{
+  content:"";
+  position:absolute;
+  inset:0 8% auto;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.23),transparent);
+  pointer-events:none;
+}
+.category-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin:0 2px 15px;
+}
+.category-kicker{
+  display:block;
+  margin-bottom:5px;
+  color:#e45b65;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.19em;
+}
+.category-heading h2{
+  margin:0;
+  color:#f5f5f6;
+  font-size:17px;
+  line-height:1.2;
+  font-weight:760;
+  letter-spacing:-.025em;
+}
+.category-count{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 10px;
+  border:1px solid rgba(255,255,255,.085);
+  border-radius:999px;
+  color:#929297;
+  background:rgba(255,255,255,.035);
+  font-size:9px;
+  font-weight:750;
+  letter-spacing:.11em;
+  white-space:nowrap;
+}
+.category-count i{
+  width:6px;height:6px;border-radius:50%;
+  background:#e43a46;
+  box-shadow:0 0 11px rgba(229,9,20,.8);
+}
+.category-panel .mode-switch{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;
+  width:100%;
+  max-width:none;
+  overflow:visible;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.category-panel .mode{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+  min-height:76px;
+  width:100%;
+  padding:12px 11px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.075);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(255,255,255,.052),rgba(255,255,255,.018));
+  color:#a5a5ab;
+  text-align:left;
+  white-space:normal;
+  letter-spacing:normal;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+  transform:none;
+  will-change:transform,border-color,background-color,box-shadow;
+  transition:transform 240ms cubic-bezier(.2,.75,.25,1),border-color 240ms ease,background 240ms ease,color 220ms ease,box-shadow 240ms ease;
+}
+.category-panel .mode::before{
+  content:"";
+  position:absolute;
+  left:0;top:17px;bottom:17px;
+  width:2px;
+  border-radius:0 3px 3px 0;
+  background:transparent;
+  transition:background 220ms ease,box-shadow 220ms ease;
+}
+.mode-icon{
+  flex:0 0 40px;
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.075);
+  border-radius:12px;
+  background:rgba(0,0,0,.22);
+  color:#c5c5cb;
+  transition:background 240ms ease,color 220ms ease,border-color 240ms ease,transform 240ms ease;
+}
+.mode-icon svg{width:20px;height:20px;display:block}
+.mode-copy{
+  display:flex;
+  flex:1 1 auto;
+  min-width:0;
+  flex-direction:column;
+  gap:5px;
+}
+.mode-copy strong{
+  color:inherit;
+  font-size:12px;
+  line-height:1.15;
+  font-weight:780;
+  letter-spacing:-.015em;
+}
+.mode-copy small{
+  color:#77777f;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:520;
+  white-space:nowrap;
+}
+.mode-arrow{
+  flex:0 0 auto;
+  align-self:flex-start;
+  margin:1px 0 0 auto;
+  color:#66666d;
+  font-size:13px;
+  line-height:1;
+  opacity:0;
+  transform:translate(-3px,3px);
+  transition:opacity 220ms ease,transform 220ms ease,color 220ms ease;
+}
+.category-panel .mode:hover{
+  color:#f2f2f4;
+  border-color:rgba(255,255,255,.17);
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);
+  transform:translateY(-2px);
+}
+.category-panel .mode:hover .mode-arrow{opacity:.8;transform:translate(0,0)}
+.category-panel .mode.active{
+  color:#fff;
+  border-color:rgba(235,42,54,.48);
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(229,9,20,.22),transparent 70%),
+    linear-gradient(145deg,rgba(114,20,28,.34),rgba(255,255,255,.045));
+  box-shadow:0 9px 24px rgba(130,8,18,.16),inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(-1px);
+}
+.category-panel .mode.active::before{
+  background:#f04450;
+  box-shadow:0 0 12px rgba(240,35,50,.8);
+}
+.category-panel .mode.active .mode-icon{
+  color:#fff;
+  border-color:rgba(255,255,255,.13);
+  background:linear-gradient(145deg,#ed3b47,#a60c1c);
+  box-shadow:0 5px 16px rgba(190,8,24,.27);
+  transform:scale(1.025);
+}
+.category-panel .mode.active .mode-copy small{color:#c9a6a9}
+.category-panel .mode.active .mode-arrow{
+  opacity:1;
+  color:#ff7b83;
+  transform:translate(0,0);
+}
+.category-panel .mode:focus-visible{
+  outline:2px solid #ff6670;
+  outline-offset:3px;
+}
+@media(max-width:900px){
+  .category-panel .mode-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .category-panel .mode:nth-child(4),
+  .category-panel .mode:nth-child(5){min-height:72px}
+}
+@media(max-width:760px){
+  .mode-wrap{margin:4px 4% 18px}
+  .category-panel{padding:14px;border-radius:20px}
+  .category-heading{margin:0 1px 12px}
+  .category-heading h2{font-size:15px}
+  .category-panel .mode-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .category-panel .mode{min-height:69px;padding:10px 9px;gap:9px;border-radius:14px}
+  .mode-icon{flex-basis:35px;width:35px;height:35px;border-radius:11px}
+  .mode-icon svg{width:18px;height:18px}
+  .mode-copy strong{font-size:11px}
+  .mode-copy small{font-size:9px}
+  .category-panel .mode:nth-child(5){grid-column:1/-1}
+  .category-panel .mode:nth-child(5) .mode-copy{flex:0 1 auto}
+  .category-count{font-size:8px;padding:6px 8px}
+}
+@media(max-width:390px){
+  .category-panel{padding:12px}
+  .category-count{gap:5px;font-size:7px}
+  .category-panel .mode{gap:7px;padding:9px 7px}
+  .mode-icon{flex-basis:32px;width:32px;height:32px}
+  .mode-copy strong{font-size:10px}
+  .mode-copy small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .category-panel .mode,.mode-icon,.mode-arrow{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="cinema-fallback" aria-hidden="true"></div>
@@ -525,13 +759,42 @@ button, a, select { touch-action: manipulation; }
 </header>
 
 <div class="mode-wrap" id="browse">
-  <div class="mode-switch" role="tablist" aria-label="StreamCloud categories">
-    <button id="websitesTab" class="mode active" data-mode="sites" role="tab" aria-controls="sitesView" aria-selected="true">WEBSITES</button>
-    <button id="movieAppsTab" class="mode" data-mode="apps" role="tab" aria-controls="appsView" aria-selected="false">MOVIE APPS</button>
-    <button id="musicAppsTab" class="mode" data-mode="music" role="tab" aria-controls="musicView" aria-selected="false">MUSIC APPS</button>
-    <button id="gamingTab" class="mode" data-mode="gaming" role="tab" aria-controls="gamingView" aria-selected="false">GAMING WEBSITES</button>
-    <button id="tvAppsTab" class="mode" data-mode="tv" role="tab" aria-controls="tvView" aria-selected="false">TV APPS</button>
-  </div>
+  <section class="category-panel" aria-label="Browse StreamCloud categories">
+    <div class="category-heading">
+      <div class="category-heading-copy">
+        <span class="category-kicker">EXPLORE STREAMCLOUD</span>
+        <h2>Choose your category</h2>
+      </div>
+      <span class="category-count"><i></i> 05 COLLECTIONS</span>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="StreamCloud categories">
+      <button id="websitesTab" class="mode active" data-mode="sites" role="tab" aria-controls="sitesView" aria-selected="true">
+        <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>
+        <span class="mode-copy"><strong>Websites</strong><small>Movies &amp; series</small></span>
+        <span class="mode-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button id="movieAppsTab" class="mode" data-mode="apps" role="tab" aria-controls="appsView" aria-selected="false">
+        <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18M16 3v18M4 8h4m-4 8h4m8-8h4m-4 8h4"/></svg></span>
+        <span class="mode-copy"><strong>Movie Apps</strong><small>Watch on Android</small></span>
+        <span class="mode-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button id="musicAppsTab" class="mode" data-mode="music" role="tab" aria-controls="musicView" aria-selected="false">
+        <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg></span>
+        <span class="mode-copy"><strong>Music Apps</strong><small>Music &amp; players</small></span>
+        <span class="mode-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button id="gamingTab" class="mode" data-mode="gaming" role="tab" aria-controls="gamingView" aria-selected="false">
+        <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9h11a4 4 0 0 1 3.8 5.3l-1 3a2.5 2.5 0 0 1-4.2 1L14 16h-4l-2.1 2.3a2.5 2.5 0 0 1-4.2-1l-1-3A4 4 0 0 1 6.5 9Z"/><path d="M7 12v4m-2-2h4m7-.5h.01M18 14.5h.01"/></svg></span>
+        <span class="mode-copy"><strong>Gaming Websites</strong><small>Play in browser</small></span>
+        <span class="mode-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button id="tvAppsTab" class="mode" data-mode="tv" role="tab" aria-controls="tvView" aria-selected="false">
+        <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="m8 3 4 3 4-3M9 22h6"/></svg></span>
+        <span class="mode-copy"><strong>TV Apps</strong><small>Big-screen viewing</small></span>
+        <span class="mode-arrow" aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </section>
 </div>
 
 <main>
