@@ -517,7 +517,7 @@ button, a, select { touch-action: manipulation; }
     <li id="recsNav" hidden><a href="#recs">Movies &amp; Series</a></li>
   </ul>
   <div class="nav-tools">
-    <div class="search" id="search"><button id="sbtn" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search listings"></div>
+    <div class="search" id="search"><button id="sbtn" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search listings" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="acList" aria-expanded="false"></div>
   </div>
 </nav>
 
@@ -541,11 +541,11 @@ button, a, select { touch-action: manipulation; }
 
 <div class="mode-wrap" id="browse">
   <div class="mode-switch" role="tablist" aria-label="StreamCloud categories">
-    <button class="mode active" data-mode="sites" role="tab" aria-selected="true">WEBSITES</button>
-    <button class="mode" data-mode="apps" role="tab" aria-selected="false">MOVIE APPS</button>
-    <button class="mode" data-mode="music" role="tab" aria-selected="false">MUSIC APPS</button>
-    <button class="mode" data-mode="gaming" role="tab" aria-selected="false">GAMING WEBSITES</button>
-    <button class="mode" data-mode="tv" role="tab" aria-selected="false" aria-controls="tvView">TV APPS</button>
+    <button id="websitesTab" class="mode active" data-mode="sites" role="tab" aria-controls="sitesView" aria-selected="true">WEBSITES</button>
+    <button id="movieAppsTab" class="mode" data-mode="apps" role="tab" aria-controls="appsView" aria-selected="false">MOVIE APPS</button>
+    <button id="musicAppsTab" class="mode" data-mode="music" role="tab" aria-controls="musicView" aria-selected="false">MUSIC APPS</button>
+    <button id="gamingTab" class="mode" data-mode="gaming" role="tab" aria-controls="gamingView" aria-selected="false">GAMING WEBSITES</button>
+    <button id="tvAppsTab" class="mode" data-mode="tv" role="tab" aria-controls="tvView" aria-selected="false">TV APPS</button>
   </div>
 </div>
 
@@ -568,12 +568,12 @@ button, a, select { touch-action: manipulation; }
 </section>
 
 <main>
-  <div id="sitesView" class="view active"></div>
-  <div id="appsView" class="view"></div>
-  <div id="musicView" class="view"></div>
-  <div id="gamingView" class="view"></div>
-  <div id="tvView" class="view" data-category="tv"></div>
-  <p id="empty" class="empty">Nothing matched your search.</p>
+  <div id="sitesView" class="view active" role="tabpanel" aria-labelledby="websitesTab" tabindex="0"></div>
+  <div id="appsView" class="view" role="tabpanel" aria-labelledby="movieAppsTab" tabindex="0"></div>
+  <div id="musicView" class="view" role="tabpanel" aria-labelledby="musicAppsTab" tabindex="0"></div>
+  <div id="gamingView" class="view" role="tabpanel" aria-labelledby="gamingTab" tabindex="0"></div>
+  <div id="tvView" class="view" data-category="tv" role="tabpanel" aria-labelledby="tvAppsTab" tabindex="0"></div>
+  <p id="empty" class="empty" role="status" aria-live="polite" aria-atomic="true">Nothing matched your search.</p>
 </main>
 
 
@@ -897,16 +897,6 @@ document.addEventListener("keydown",function(e){
 
 var sb=document.getElementById("search"),q=document.getElementById("q");
 document.getElementById("sbtn").onclick=function(){sb.classList.toggle("open");if(sb.classList.contains("open"))q.focus()};
-q.addEventListener("input",function(){
-  var v=q.value.trim().toLowerCase(),active=document.querySelector(".view.active"),any=false;
-  active.querySelectorAll(".row-section").forEach(function(r){
-    var count=0;
-    r.querySelectorAll(".card").forEach(function(c){var m=!v||c.dataset.name.indexOf(v)>-1;c.style.display=m?"":"none";if(m)count++});
-    r.style.display=count?"":"none";if(count)any=true;
-  });
-  document.getElementById("empty").style.display=any?"none":"block";
-});
-
 var nav=document.getElementById("nav");
 addEventListener("scroll",function(){nav.classList.toggle("solid",scrollY>40)},{passive:true});
 document.getElementById("yr").textContent=new Date().getFullYear();
