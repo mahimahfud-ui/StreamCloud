@@ -356,3 +356,30 @@
 .is-scrolling .card.app-card.live:focus-within {
   box-shadow: 0 12px 28px rgba(0,0,0,.24) !important;
 }
+
+
+/* Keep the scroll path compositor-friendly. Frosted glass and large soft shadows
+   are attractive at rest, but expensive to re-raster while the page is moving. */
+.is-scrolling nav.solid {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(13,13,15,.97) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.045) !important;
+}
+.is-scrolling .category-panel,
+.is-scrolling .category-panel .mode-switch,
+.is-scrolling .mode-switch {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.is-scrolling .category-panel {
+  box-shadow: 0 8px 22px rgba(0,0,0,.22) !important;
+}
+.is-scrolling .category-panel .mode-switch {
+  box-shadow: none !important;
+}
+.is-scrolling .card .badge,
+.is-scrolling .card .ad {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
