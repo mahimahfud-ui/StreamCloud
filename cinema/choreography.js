@@ -78,15 +78,24 @@ export function initChoreography({ invalidate }) {
   }
 
   // ---- main scroll step (rAF-throttled, passive) ----
+  let finaleActive = false;
   function step() {
     queued = false;
-    const y = scrollY, docH = root.scrollHeight;
+    // Batch all layout reads before any style writes. Reading the finale rect
+    // after changing --hp could force a synchronous style/layout flush every frame.
+    const y = scrollY;
+    const docH = root.scrollHeight;
+    const finaleTop = finale.getBoundingClientRect().top;
     state.scroll = y;
     state.hero = clamp(y / (vh * .9));
-    state.finale = clamp((vh - finale.getBoundingClientRect().top) / (vh * .85));
+    state.finale = clamp((vh - finaleTop) / (vh * .85));
     state.pageP = clamp(y / Math.max(1, docH - vh));
     hero.style.setProperty('--hp', state.hero.toFixed(3));
-    root.classList.toggle('at-finale', state.finale > .2);
+    const nextFinaleActive = state.finale > .2;
+    if (nextFinaleActive !== finaleActive) {
+      finaleActive = nextFinaleActive;
+      root.classList.toggle('at-finale', finaleActive);
+    }
     // Visible-card geometry reads are the most expensive part of scroll choreography.
     // Keep subtle desktop depth motion, but cap those reads/writes during active scrolling.
     // Skip card geometry reads/writes while the user is actively scrolling.
