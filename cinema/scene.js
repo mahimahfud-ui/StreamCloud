@@ -254,18 +254,31 @@ export function startScene({ canvas, state, onReady, onFail }) {
     }, 180);
   };
   addEventListener('scroll', onScroll, { passive: true });
-  let base = 1;                                                         // fastest frame seen ≈ the display's refresh interval
+  // Estimate the display's actual requestAnimationFrame cadence instead of
+  // assuming a 60 Hz budget. On a 120 Hz panel the target frame interval is ~8.3 ms;
+  // on 60 Hz it is ~16.7 ms. Resolution adapts to that measured budget.
+  let base = 1, good = 0;
   function govern(dt) {
     if (dt > .004) base = Math.min(base, dt);
     acc += dt; if (++cnt < 60) return;
     const avg = acc / cnt; acc = 0; cnt = 0;
     if (warm > 0) { warm--; return; }                                   // ignore shader-compile + intro frames
-    const cappedAt30 = base > .030 && base < .036 && avg < .042;       // e.g. Low Power Mode: slow display, not a slow GPU
-    if (avg > .026 && !cappedAt30) {
+    const cappedAt30 = base > .030 && base < .036 && avg < .042;       // slow display / power cap, not a slow GPU
+    const frameBudget = Math.max(.006, Math.min(.05, base || (1 / 60)));
+    const overBudget = avg > frameBudget * 1.28;
+    const comfortablyInsideBudget = avg < frameBudget * 1.08;
+    if (overBudget && !cappedAt30) {
+      good = 0;
       if (++bad < 2) return; bad = 0;
       if (level > 0) { level--; applyLevel(); }
-      else if (avg > .045) { fail(); }                                  // even the lightest tier can't keep up
-    } else bad = 0;
+    } else if (comfortablyInsideBudget && level < LEVELS.length - 1) {
+      bad = 0;
+      if (++good < 3) return; good = 0;
+      level++; applyLevel();
+    } else {
+      bad = 0;
+      good = 0;
+    }
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
