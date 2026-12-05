@@ -296,3 +296,16 @@
   #appsView[data-category="movie"] .row[data-row="movie apps"],
   #appsView[data-category="music"] .row[data-row="music apps"] { animation: none !important; }
 }
+
+
+/* Keep the intended overlap with the hero after the later inline category styles load. */
+.mode-wrap {
+  margin-top: -76px !important;
+  margin-bottom: 8px !important;
+}
+@media (max-width: 760px) {
+  .mode-wrap {
+    margin-top: -60px !important;
+    margin-bottom: 8px !important;
+  }
+}
