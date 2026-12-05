@@ -309,3 +309,33 @@
     margin-bottom: 8px !important;
   }
 }
+
+
+/* Restore the watchlist control host expected by the existing watchlist script. */
+.category-panel .catalog-selects {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.category-panel .wl-open {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.2;
+  box-shadow: 0 4px 12px rgba(229,72,77,.2);
+  white-space: nowrap;
+}
+.category-panel .wl-open b {
+  padding: 1px 6px;
+  margin-left: 4px;
+  font-size: 8px;
+}
+@media (max-width: 760px) {
+  .category-panel .catalog-selects { gap: 5px; }
+  .category-panel .wl-open { padding: 6px 8px; font-size: 8px; }
+}
+@media (max-width: 390px) {
+  .category-panel .wl-open { padding: 5px 7px; font-size: 8px; }
+}
