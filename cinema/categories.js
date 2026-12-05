@@ -88,11 +88,35 @@ export function initCategories() {
     button.setAttribute('aria-controls', views[category].id);
     if (!button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', 'false');
   });
-  sitesButton.textContent = 'WEBSITES';
-  movieButton.textContent = 'MOVIE APPS';
-  musicButton.textContent = 'MUSIC APPS';
-  gamingButton.textContent = 'GAMING WEBSITES';
-  tvButton.textContent = 'TV APPS';
+  // Update the visible labels without replacing button contents. The original
+  // markup contains the icon, title, subtitle and arrow; textContent previously
+  // erased those premium controls during initialization.
+  const subtitles = {
+    sites: 'Movies & series',
+    movie: 'Watch on Android',
+    music: 'Music & players',
+    gaming: 'Play in browser',
+    tv: 'Big-screen viewing'
+  };
+  function setButtonLabel(button, title, subtitle) {
+    const copy = button.querySelector('.mode-copy');
+    if (copy) {
+      let strong = copy.querySelector('strong');
+      if (!strong) {
+        strong = document.createElement('strong');
+        copy.prepend(strong);
+      }
+      strong.textContent = title;
+      const small = copy.querySelector('small');
+      if (small && subtitle) small.textContent = subtitle;
+    } else {
+      button.textContent = title.toUpperCase();
+    }
+    button.setAttribute('aria-label', subtitle ? title + ' — ' + subtitle : title);
+  }
+  Object.entries(buttons).forEach(([category, button]) => {
+    setButtonLabel(button, labels[category], subtitles[category]);
+  });
 
   let thumb = modeSwitch.querySelector('.mode-thumb');
   if (!thumb) {

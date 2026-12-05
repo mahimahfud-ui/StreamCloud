@@ -170,13 +170,17 @@ export function startScene({ canvas, state, onReady, onFail }) {
 
   // ---- sizing ----
   let W = 0, H = 0;
+  // Temporarily lower the canvas pixel budget during native scrolling. This keeps
+  // the scene rendering on every display frame instead of deliberately dropping to
+  // ~22–30 FPS, then restores full quality shortly after scrolling settles.
+  let scrollQuality = 1, scrollIdleTimer = 0, scrollResizeRaf = 0;
   function resize(force) {
     const w = innerWidth, h = innerHeight;
     // ignore mobile URL-bar jitter (small height-only changes)
     if (!force && w === W && Math.abs(h - H) < 110) return;
     W = w; H = h;
     const budget = Math.sqrt(2.6e6 / (w * h));                          // cap total pixels
-    const dpr = Math.min(devicePixelRatio || 1, tier.dpr, budget) * LEVELS[level][0];
+    const dpr = Math.min(devicePixelRatio || 1, tier.dpr, budget) * LEVELS[level][0] * scrollQuality;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -224,8 +228,28 @@ export function startScene({ canvas, state, onReady, onFail }) {
 
   // ---- loop + quality governor ----
   let raf = 0, last = performance.now(), ready = false, warm = 2, acc = 0, cnt = 0, bad = 0, dead = false;
-  let lastRenderedAt = 0, lastScrollAt = -Infinity;
-  const onScroll = () => { lastScrollAt = performance.now(); };
+  function queueScrollQualityResize() {
+    if (scrollResizeRaf || dead) return;
+    scrollResizeRaf = requestAnimationFrame(() => {
+      scrollResizeRaf = 0;
+      if (!dead) resize(true);
+    });
+  }
+  const onScroll = () => {
+    if (state.reduced) return;
+    const nextQuality = mqPhone.matches ? .68 : .78;
+    if (scrollQuality !== nextQuality) {
+      scrollQuality = nextQuality;
+      queueScrollQualityResize();
+    }
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => {
+      if (scrollQuality !== 1) {
+        scrollQuality = 1;
+        queueScrollQualityResize();
+      }
+    }, 180);
+  };
   addEventListener('scroll', onScroll, { passive: true });
   let base = 1;                                                         // fastest frame seen ≈ the display's refresh interval
   function govern(dt) {
@@ -244,14 +268,10 @@ export function startScene({ canvas, state, onReady, onFail }) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     update(dt, now, false);
-    // Keep the cinematic canvas animated, but lower GPU draw frequency during active page
-    // scrolling so the browser can prioritize content movement and touch/wheel input.
-    const activelyScrolling = now - lastScrollAt < 180;
-    const renderInterval = activelyScrolling ? (mqPhone.matches ? 45 : 33.333) : (1000 / 60);
-    if (!lastRenderedAt || now - lastRenderedAt >= renderInterval) {
-      renderer.render(scene, camera);
-      lastRenderedAt = now;
-    }
+    // Render every requestAnimationFrame. Active scrolling lowers the drawing
+    // buffer resolution temporarily, preserving fluid motion without overloading
+    // the GPU with full-resolution fragment work.
+    renderer.render(scene, camera);
     if (!ready) { ready = true; onReady(); }
     govern(dt);
   }
@@ -275,6 +295,8 @@ export function startScene({ canvas, state, onReady, onFail }) {
 
   function dispose() {
     dead = true; stop();
+    clearTimeout(scrollIdleTimer);
+    cancelAnimationFrame(scrollResizeRaf);
     document.removeEventListener('visibilitychange', onVis); removeEventListener('resize', onResize); removeEventListener('scroll', onScroll);
     canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored);
     disposables.forEach(d => d.dispose()); renderer.dispose();
