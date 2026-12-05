@@ -178,11 +178,14 @@ export function startScene({ canvas, state, onReady, onFail }) {
     const w = innerWidth, h = innerHeight;
     // ignore mobile URL-bar jitter (small height-only changes)
     if (!force && w === W && Math.abs(h - H) < 110) return;
+    const sizeChanged = w !== W || h !== H;
     W = w; H = h;
     const budget = Math.sqrt(2.6e6 / (w * h));                          // cap total pixels
     const dpr = Math.min(devicePixelRatio || 1, tier.dpr, budget) * LEVELS[level][0] * scrollQuality;
+    if (sizeChanged) renderer.setSize(w, h, false);
+    // setPixelRatio() also applies the renderer size; avoid a second full buffer resize
+    // when only the temporary scroll quality multiplier changed.
     renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     shared.uAspect.value = w / h;
     shared.uPx.value = dpr * .8;
