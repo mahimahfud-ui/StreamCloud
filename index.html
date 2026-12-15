@@ -915,8 +915,10 @@ const G=[
  {appType:"gaming",kind:"site",name:"GTA V Browser Game",url:"https://gta.deloskiyt.pl/",domain:"gta.deloskiyt.pl",thumbnail:"https://gta.deloskiyt.pl/b/8b0b5899ed/title/logo.png",ads:2,pop:70,smooth:62,langs:70,new:true,desc:"Unofficial browser-based GTA V-style gaming page. It may be experimental, slow to load, or redirect; it is not an official Rockstar Games service.",logoSources:["https://gta.deloskiyt.pl/b/8b0b5899ed/title/logo.png","https://gta.deloskiyt.pl/favicon.ico"]}
 ];
 
-// TV Apps has its own catalogue and view. It stays empty until real TV app listings are added.
-const TV=[];
+// TV Apps catalogue.
+const TV=[
+ {appType:"tv",kind:"app",name:"NetMirror",url:"https://download.netmirrors.net.in/netmirror-3.2.0-global.apk",downloadUrl:"https://download.netmirrors.net.in/netmirror-3.2.0-global.apk",downloadDirect:true,domain:"download.netmirrors.net.in",ads:1,pop:70,smooth:70,langs:70,new:true,desc:"NetMirror 3.2.0 Global APK for Android TV and compatible Android devices. Download is hosted by a third-party mirror; verify the APK before installing.",logoSources:[]}
+];
 
 window.MAHIFLIX_CATALOG={get sites(){return S},get gaming(){return G},get tv(){return TV},get apps(){return A.concat(M)}};
 const adLabel=["No / minimal ads","Some ads","More / heavier ads"];
