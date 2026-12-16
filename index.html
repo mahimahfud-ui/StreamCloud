@@ -1045,7 +1045,7 @@ function logoHTML(it){
   const localItem=logoMap[domainKey]||logoMap[nameKey]||(window.MAHIFLIX_LOGOS||{})[domain];
   const previewValue=String(it.thumbnail||it.thumbnailUrl||"").trim();
   const previewLower=previewValue.toLowerCase();
-  const preview=previewValue?((previewLower.startsWith("https://")||previewLower.startsWith("http://"))?previewValue:(localLogoSource(previewValue)||previewValue)):"";
+  const preview=previewValue?localLogoSource(previewValue):"";
   let host=domain;
   try{host=new URL(it.url||("https://"+domain)).hostname}catch(e){host=domain.split("/")[0]}
   const localSources=(it.logoSources||[]).map(localLogoSource).filter(Boolean);
@@ -1555,7 +1555,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
 <script src="./premium.js" defer></script>
 <script src="./listings-config.js" defer></script>
 <script src="./movie-finder.js" defer></script>
-<script src="./site-controls.js" defer></script><script id="streamcloud-admin-lazy-loader">(function(){var b=document.getElementById("adminIcon"),loading=false,loaded=false;if(!b)return;var files=["./admin-listings.js","./admin-ultra.js","./admin-ai-plus.js","./admin-polish.js","./admin-theme.js","./admin-ui-v4.js","./admin-agent-ui.js"];function load(i){if(i>=files.length){loaded=true;b.click();return;}var s=document.createElement("script");s.src=files[i];s.async=false;s.onload=function(){load(i+1)};s.onerror=function(){loading=false;b.disabled=false;b.title="Admin tools failed to load. Tap to retry"};document.head.appendChild(s)}b.addEventListener("click",function(e){if(loaded)return;if(loading){e.preventDefault();return}e.preventDefault();loading=true;b.disabled=true;b.title="Loading admin tools…";load(0)},true)})();</script>
+<script src="./site-controls.js" defer></script><script id="streamcloud-admin-lazy-loader">(function(){var b=document.getElementById("adminIcon"),loading=false,loaded=false,next=0;if(!b)return;var files=["./admin-listings.js","./admin-ultra.js","./admin-ai-plus.js","./admin-polish.js","./admin-theme.js","./admin-ui-v4.js","./admin-agent-ui.js"];function load(){if(next>=files.length){loaded=true;b.disabled=false;b.title="Admin Panel";b.click();return}var s=document.createElement("script");s.src=files[next];s.async=false;s.onload=function(){next++;load()};s.onerror=function(){s.remove();loading=false;b.disabled=false;b.title="Admin tools failed to load. Tap to retry"};document.head.appendChild(s)}b.addEventListener("click",function(e){if(loaded)return;if(loading){e.preventDefault();return}e.preventDefault();loading=true;b.disabled=true;b.title="Loading admin tools…";load()},true)})();</script>
 
 
 
