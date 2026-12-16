@@ -725,6 +725,29 @@ button, a, select { touch-action: manipulation; }
 @media (max-width: 760px) {
   .mode-wrap { margin: -76px 4% 8px !important; }
 }
+/* Dedicated mount point for the locally stored watchlist and catalog utilities. */
+.catalog-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  width: min(1180px, 92%);
+  min-height: 0;
+  margin: 0 auto 12px;
+}
+.catalog-selects {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.catalog-selects:empty { display: none; }
+.catalog-selects .wl-open { min-height: 42px; }
+@media (max-width: 760px) {
+  .catalog-toolbar { width: 92%; margin-bottom: 10px; }
+  .catalog-selects { width: 100%; }
+  .catalog-selects .wl-open { min-height: 44px; }
+}
 /* Keep interactive controls usable on touch screens and small safe-area viewports. */
 .nav-tools { min-width: 0; }
 .nav-tools .search button {
@@ -833,6 +856,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       </button>
     </div>
   </section>
+</div>
+
+
+<div class="catalog-toolbar" aria-label="Catalog tools">
+  <div class="catalog-selects"></div>
 </div>
 
 <main>
