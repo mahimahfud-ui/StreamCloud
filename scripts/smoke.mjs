@@ -460,10 +460,23 @@ try {
   );
   assert.equal(await page.locator(".view.active").count(), 1,
     "TV Apps selection should display exactly one catalogue view");
-  assert.equal(await page.locator("#tvView .card").count(), 0,
-    "TV Apps should remain empty until real TV app entries are added");
-  assert.match(await page.locator("#empty").innerText(), /TV Apps are ready/i,
-    "Empty TV Apps view should explain that listings will be added later");
+  assert.equal(await page.locator("#tvView .card").count(), 3,
+    "TV Apps should render NetMirror, Cricfy TV, and SmartTube");
+  const desktopTvText = (await page.locator("#tvView .card").allTextContents()).join(" ");
+  for (const name of ["NetMirror", "Cricfy TV", "SmartTube"]) {
+    assert.ok(desktopTvText.includes(name), "TV Apps should show " + name);
+  }
+  assert.equal(await page.locator("#empty").evaluate(el => getComputedStyle(el).display), "none",
+    "TV Apps empty state should be hidden when listings exist");
+
+  await page.locator('.mode[data-mode="sites"]').click();
+  await page.locator("#q").fill("SmartTube");
+  await page.waitForFunction(() => document.getElementById("acList")?.classList.contains("open"));
+  assert.ok((await page.locator("#acList").innerText()).includes("TV app"),
+    "Autocomplete should include TV Apps listings");
+  await page.locator("#acList li[role='option']").first().click();
+  await page.waitForFunction(() => window.STREAMCLOUD_ACTIVE_CATEGORY === "tv");
+  await page.locator("#q").fill("");
 
   await page.locator('.mode[data-mode="sites"]').click();
   const search = page.locator("#q");
@@ -692,8 +705,23 @@ try {
   );
   assert.equal(await mobile.locator(".view.active").count(), 1,
     "Mobile TV Apps selection should display exactly one category view");
-  assert.match(await mobile.locator("#empty").innerText(), /TV Apps are ready/i,
-    "Mobile TV Apps view should show its empty-ready message");
+  assert.equal(await mobile.locator("#tvView .card").count(), 3,
+    "Mobile TV Apps should render all three TV app cards");
+  const mobileTvText = (await mobile.locator("#tvView .card").allTextContents()).join(" ");
+  for (const name of ["NetMirror", "Cricfy TV", "SmartTube"]) {
+    assert.ok(mobileTvText.includes(name), "Mobile TV Apps should show " + name);
+  }
+  await mobile.setViewportSize({ width: 320, height: 720 });
+  const narrowLayout = await mobile.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+    searchRight: document.getElementById("search").getBoundingClientRect().right,
+    tabRight: Math.max(...[...document.querySelectorAll(".category-panel .mode")].map(el => el.getBoundingClientRect().right))
+  }));
+  assert.ok(narrowLayout.content <= narrowLayout.viewport + 1,
+    "320px mobile layout must not overflow horizontally: " + JSON.stringify(narrowLayout));
+  assert.ok(narrowLayout.searchRight <= narrowLayout.viewport + 1 && narrowLayout.tabRight <= narrowLayout.viewport + 1,
+    "Search and category tabs must fit inside a 320px viewport: " + JSON.stringify(narrowLayout));
   await mobile.close();
 
   if (failures.length) throw new Error(failures.join("\n"));
