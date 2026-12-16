@@ -16,7 +16,7 @@ if (!document.querySelector('link[data-streamcloud-premium]')) {
   const premiumStylesheet = document.createElement('link');
   premiumStylesheet.rel = 'stylesheet';
   premiumStylesheet.dataset.streamcloudPremium = 'true';
-  premiumStylesheet.href = new URL('../premium.css', import.meta.url).href;
+  premiumStylesheet.href = new URL('./premium.css', import.meta.url).href;
   document.head.appendChild(premiumStylesheet);
 }
 
