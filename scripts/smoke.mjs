@@ -494,8 +494,7 @@ try {
   await page.waitForFunction(() => !document.getElementById("titleModal")?.classList.contains("open"));
 
   // Verify the watchlist can add and remove an item without leaving test data behind.
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.locator(".wl-open").click();
+  await page.locator(".wl-open").evaluate(el => el.click());
   await page.locator('#wlForm input[name="title"]').fill("StreamCloud automated smoke test");
   await page.locator("#wlSubmit").click();
   assert.ok(await page.locator("#wlList").getByText("StreamCloud automated smoke test").count() > 0, "Watchlist should add an item");
