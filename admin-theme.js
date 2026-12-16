@@ -244,7 +244,7 @@
 
   /* ---------- tab icons ---------- */
   function icons() {
-    $(".scx-tab").forEach(function (t) {
+    $$(".scx-tab").forEach(function (t) {
       if ($(".ux-ico", t)) return;
       /* Replace the built-in glyph, do not append a second icon to the same feature. */
       var oldIcon = $(".scx-nav-icon", t);
