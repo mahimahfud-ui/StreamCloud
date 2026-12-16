@@ -748,6 +748,11 @@ button, a, select { touch-action: manipulation; }
   .catalog-selects { width: 100%; }
   .catalog-selects .wl-open { min-height: 44px; }
 }
+/* Keep programmatically focused category controls clear of the fixed navigation bar. */
+html { scroll-padding-top: 132px; }
+.mode-wrap, .category-panel .mode, main .row, .recs {
+  scroll-margin-top: 132px;
+}
 /* Keep interactive controls usable on touch screens and small safe-area viewports. */
 .nav-tools { min-width: 0; }
 .nav-tools .search button {
