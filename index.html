@@ -719,6 +719,47 @@ button, a, select { touch-action: manipulation; }
 }
 </style>
 
+
+<style id="streamcloud-ui-hardening">
+/* Mobile category panel intentionally overlaps the hero's reserved lower space. */
+@media (max-width: 760px) {
+  .mode-wrap { margin: -76px 4% 8px !important; }
+}
+/* Keep interactive controls usable on touch screens and small safe-area viewports. */
+.nav-tools { min-width: 0; }
+.nav-tools .search button {
+  flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center;
+}
+#acList { max-height: min(60dvh, 420px); overflow-y: auto; overscroll-behavior: contain; }
+.detail-modal {
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.detail-panel {
+  max-height: calc(100dvh - 24px); overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.detail-heading > div:last-child { min-width: 0; }
+.modal-close { width: 44px; height: 44px; display: grid; place-items: center; }
+.card { min-width: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  scroll-margin-block: 100px;
+}
+@media (max-width: 760px) {
+  nav { padding-top: max(12px, env(safe-area-inset-top)); }
+  .detail-modal { align-items: flex-end; }
+  .detail-panel { width: 100%; max-height: calc(100dvh - 24px); border-radius: 18px 18px 14px 14px; }
+  .category-panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 360px) {
+  .category-panel .mode-copy small { white-space: normal; overflow-wrap: anywhere; }
+  .category-panel .mode { min-width: 0; }
+  .detail-heading { gap: 10px; }
+  .detail-logo { flex-basis: 64px; width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .detail-panel { animation: none !important; } }
+</style>
+
 </head>
 <body>
 <div class="cinema-fallback" aria-hidden="true"></div>
@@ -1429,7 +1470,7 @@ document.getElementById("yr").textContent=new Date().getFullYear();
   var $=function(id){return document.getElementById(id)},input=$("q"),box=$("acList");if(!input||!box||!window.MAHIFLIX_CATALOG)return;
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var shown=[],active=-1;
-  function all(){var C=window.MAHIFLIX_CATALOG;return C.sites.map(function(i){return{i:i,mode:"sites",label:"Website"}}).concat((C.gaming||[]).map(function(i){return{i:i,mode:"gaming",label:"Gaming website"}}),C.apps.map(function(i){return{i:i,mode:i.appType==="music"?"music":"apps",label:i.appType==="music"?"Music app":"Movie app"}}))}
+  function all(){var C=window.MAHIFLIX_CATALOG;return (C.sites||[]).map(function(i){return{i:i,mode:"sites",label:"Website"}}).concat((C.gaming||[]).map(function(i){return{i:i,mode:"gaming",label:"Gaming website"}}),(C.apps||[]).map(function(i){return{i:i,mode:i.appType==="music"?"music":"apps",label:i.appType==="music"?"Music app":"Movie app"}}),(C.tv||[]).map(function(i){return{i:i,mode:"tv",label:"TV app"}}))}
   function logo(i){var m=window.STREAMCLOUD_ITEM_LOGOS||{},d=String(i.domain||"").toLowerCase();return m[(i.appType||"site")+":"+d]||(!i.appType&&(window.MAHIFLIX_LOGOS||{})[d])||""}
   function hl(name,q){var k=name.toLowerCase().indexOf(q);return k<0?esc(name):esc(name.slice(0,k))+"<mark>"+esc(name.slice(k,k+q.length))+"</mark>"+esc(name.slice(k+q.length))}
   function place(){var r=input.getBoundingClientRect(),w=Math.min(Math.max(r.width,300),window.innerWidth-16),l=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));box.style.width=w+"px";box.style.left=l+"px";box.style.top=(r.bottom+8)+"px"}
