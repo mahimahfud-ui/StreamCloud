@@ -136,7 +136,7 @@ export function initCategories() {
     empty.style.display = visibleCount ? 'none' : 'block';
     if (!visibleCount) {
       const query = document.getElementById('q');
-      if (selectedCategory === 'tv' && !(query && query.value.trim())) {
+      if (selectedCategory === 'tv' && tvItems.length === 0 && !(query && query.value.trim())) {
         empty.textContent = 'TV Apps are ready. Listings will appear here when real TV apps are added.';
       } else if (selectedCategory === 'sites' && siteItems.length === 0 && !(query && query.value.trim())) {
         empty.textContent = 'No websites added yet. Send ChatGPT a message like Website - https://example.com to add one.';
