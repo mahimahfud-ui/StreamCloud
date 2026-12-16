@@ -1058,6 +1058,7 @@ function logoHTML(it){
   ];
   const unique=Array.from(new Set(sources.filter(Boolean)));
   const alt=clean(it.name)+(preview?" thumbnail":" logo");
+  if(!unique.length)return "<span class='initials' aria-label='"+clean(it.name)+" logo'>"+initials(it.name)+"</span>";
   return "<img loading='lazy' decoding='async' width='240' height='240' alt='"+alt+"' class='"+(preview?"source-thumbnail":"")+"' referrerpolicy='no-referrer' src='"+unique[0]+"' data-logo-sources='"+clean(JSON.stringify(unique))+"' data-logo-index='0' onerror='nextLogo(this)'>";
 }
 function nextLogo(img){
