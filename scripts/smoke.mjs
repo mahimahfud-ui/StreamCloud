@@ -494,7 +494,7 @@ try {
   await page.waitForFunction(() => !document.getElementById("titleModal")?.classList.contains("open"));
 
   // Verify the watchlist can add and remove an item without leaving test data behind.
-  console.log("Watchlist visibility diagnostic:", await page.evaluate(() => { const b=document.querySelector(".wl-open"), p=b?.parentElement, t=document.querySelector(".catalog-toolbar"); return {button:!!b,buttonDisplay:b&&getComputedStyle(b).display,buttonVisibility:b&&getComputedStyle(b).visibility,buttonRect:b&&b.getBoundingClientRect().toJSON(),parent:p&&{className:p.className,display:getComputedStyle(p).display,rect:p.getBoundingClientRect().toJSON()},toolbar:t&&{display:getComputedStyle(t).display,rect:t.getBoundingClientRect().toJSON()},bodyClass:document.body.className}; }));
+  await page.locator(".wl-open").scrollIntoViewIfNeeded();
   await page.locator(".wl-open").click();
   await page.locator('#wlForm input[name="title"]').fill("StreamCloud automated smoke test");
   await page.locator("#wlSubmit").click();
