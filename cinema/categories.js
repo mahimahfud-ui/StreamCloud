@@ -94,14 +94,8 @@ export function initCategories() {
   gamingButton.textContent = 'GAMING WEBSITES';
   tvButton.textContent = 'TV APPS';
 
-  let thumb = modeSwitch.querySelector('.mode-thumb');
-  if (!thumb) {
-    thumb = document.createElement('span');
-    thumb.className = 'mode-thumb';
-    thumb.setAttribute('aria-hidden', 'true');
-    modeSwitch.prepend(thumb);
-  }
-  modeSwitch.classList.add('has-thumb', 'streamcloud-tabs-ready');
+  // Keep the switcher as five real tab buttons; no injected grid child.
+  modeSwitch.classList.remove('has-thumb');
   document.documentElement.classList.add('streamcloud-categories-ready');
 
   window.STREAMCLOUD_ACTIVE_CATEGORY = selectedCategory;
@@ -158,7 +152,6 @@ export function initCategories() {
       button.setAttribute('aria-selected', String(active));
       button.tabIndex = active ? 0 : -1;
     });
-    positionThumb();
     updateEmptyState();
   }
 
@@ -206,8 +199,6 @@ export function initCategories() {
 
   const search = document.getElementById('q');
   if (search) search.addEventListener('input', updateEmptyState);
-  addEventListener('resize', positionThumb, { passive: true });
-  addEventListener('orientationchange', positionThumb, { passive: true });
 
   updateCategoryView();
 }
