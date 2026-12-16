@@ -6,16 +6,4 @@ window.STREAMCLOUD_SUPABASE = {
   anonKey: "sb_publishable_S20xF3_NWiQjA727-mG6oQ_Rxst1YQM"  // Public publishable key; RLS protects database access
 };
 
-/* Admin Ultra layer (steppers, live-preview dock, Catalogue Pro, AI tools) */
-
-/* Load admin enhancements in dependency order: Ultra, AI Copilot, Polish, then Campus theme last. */
-(function () {
-  function load(src, done) {
-    var s = document.createElement("script");
-    s.src = src;
-    s.async = false;
-    if (done) s.addEventListener("load", done, { once: true });
-    document.head.appendChild(s);
-  }
-  load("./admin-ultra.js", function () { load("./admin-ai-plus.js", function () { load("./admin-polish.js", function () { load("./admin-theme.js"); }); }); });
-})();
+/* Admin enhancements are loaded only after an explicit Admin Panel click. */
