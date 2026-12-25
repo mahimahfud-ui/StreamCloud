@@ -35,19 +35,6 @@ jobs:
       - name: Validate site before deployment
         run: npm run build
 
-      - name: Download and cache official website logos
-        run: node scripts/fetch-logos.mjs
-
-      - name: Save cached logos to the repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add logo-manifest.js
-          if [ -d assets/logos ]; then git add assets/logos; fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Update cached website logos"
-            git push
-          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
