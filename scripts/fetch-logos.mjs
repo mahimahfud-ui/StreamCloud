@@ -45,9 +45,9 @@ function extractEntries(arrayName, kind) {
   if (start < 0) return [];
   // A deliberately empty category must not accidentally absorb the following arrays.
   if (/^const\s+[A-Z]+\s*=\s*\[\s*\]\s*;/.test(html.slice(start))) return [];
-  const end = html.indexOf("\n];", start);
+  const end = html.indexOf("];", start);
   if (end < 0) return [];
-  const section = html.slice(start, end + 3);
+  const section = html.slice(start, end + 2);
   const result = [];
   const objectRe = /\{([\s\S]*?)\}/g;
   let match;
@@ -67,7 +67,9 @@ function extractEntries(arrayName, kind) {
 const entries = [
   ...extractEntries("S", "site"),
   ...extractEntries("A", "movie"),
-  ...extractEntries("M", "music")
+  ...extractEntries("M", "music"),
+  ...extractEntries("G", "gaming"),
+  ...extractEntries("TV", "tv")
 ];
 const uniqueEntries = [...new Map(entries.map(item => [item.key, item])).values()];
 if (!uniqueEntries.length) throw new Error("No StreamCloud catalog entries were found in index.html.");
@@ -198,13 +200,17 @@ async function processEntry(item) {
   }
   const discovered = await getPageLogoCandidates(item);
   const specific = item.logoUrls.map(url => absolutePublicUrl(url)).filter(Boolean);
-  const candidates = item.kind === "site"
+  const isWebsite = item.kind === "site" || item.kind === "gaming";
+  const candidates = isWebsite
     ? [...discovered.brand, ...discovered.icons, ...specific, ...defaultFavicons(item.pageUrl, item.domain)]
     : [...specific, ...discovered.brand, ...discovered.icons, ...defaultFavicons(item.pageUrl, item.domain)];
   for (const url of [...new Set(candidates)]) {
     try {
       const result = await fetchImage(url);
-      const folder = item.kind === "site" ? "sites" : item.kind === "movie" ? "movie-apps" : "music-apps";
+      const folder = item.kind === "site" ? "sites"
+        : item.kind === "gaming" ? "gaming"
+          : item.kind === "tv" ? "tv-apps"
+            : item.kind === "movie" ? "movie-apps" : "music-apps";
       const rel = "assets/logos/" + folder + "/" + slug(item.name) + "." + result.ext;
       const dest = path.join(root, rel);
       await fs.mkdir(path.dirname(dest), { recursive: true });
