@@ -264,3 +264,76 @@ nav.solid{backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8
 @media(max-width:1100px){.row[data-row="movie apps"] .track,.row[data-row="music apps"] .track{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.row[data-row="movie apps"] .track,.row[data-row="music apps"] .track{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px 4% 30px}.card.app-card,.card.app-card.live{padding:14px 12px 12px;border-radius:16px}.app-card .app-icon.movie-logo,.app-card .app-icon.music-logo{width:58px;height:58px}.app-card .card-top{min-height:62px}.app-card .kind{font-size:8px;padding:5px 6px}.app-card h3{font-size:14px;margin-top:10px}.app-card p{font-size:12px;min-height:0}.movie-card-actions .open-link{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.card.app-card,.card.app-card.live{animation:none!important}}
+
+
+/* StreamCloud category switcher — mobile layout repair.
+   Keep all five tabs visible, evenly sized, and free of overlapping slider layers. */
+@media(max-width:760px){
+  .mode-wrap{
+    position:sticky;
+    top:104px;
+    z-index:30;
+    width:100%;
+    margin:0 0 16px;
+    padding:0 12px;
+    align-items:center;
+  }
+  .mode-switch{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    gap:7px;
+    width:min(100%,440px);
+    max-width:440px;
+    min-width:0;
+    padding:8px;
+    overflow:visible;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;
+    background:rgba(20,20,23,.97);
+    box-shadow:0 12px 30px rgba(0,0,0,.34);
+    isolation:isolate;
+  }
+  .mode-switch .mode{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:43px;
+    padding:10px 7px;
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:11px;
+    background:rgba(255,255,255,.045);
+    color:#c8c8ce;
+    font-size:10px;
+    line-height:1.2;
+    letter-spacing:.045em;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    box-shadow:none;
+    transform:none;
+  }
+  .mode-switch .mode.active{
+    background:linear-gradient(135deg,#e50914,#b80710);
+    border-color:rgba(255,105,110,.5);
+    color:#fff;
+    box-shadow:0 5px 15px rgba(229,9,20,.24);
+  }
+  .mode-switch .mode:last-child:nth-child(odd){
+    grid-column:1/-1;
+    width:calc(50% - 4px);
+    justify-self:center;
+  }
+  .mode-switch .mode:active{transform:scale(.98)}
+  .mode-switch .mode-thumb{display:none!important}
+  .mode-switch.has-thumb .mode.active{background:linear-gradient(135deg,#e50914,#b80710);box-shadow:0 5px 15px rgba(229,9,20,.24)}
+  .mode-wrap .legend{justify-content:center;margin-top:8px}
+}
+@media(max-width:380px){
+  .mode-wrap{padding-inline:9px}
+  .mode-switch{gap:6px;padding:7px}
+  .mode-switch .mode{min-height:40px;font-size:9px;padding:9px 5px}
+}
