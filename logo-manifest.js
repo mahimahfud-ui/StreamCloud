@@ -60,5 +60,10 @@ window.STREAMCLOUD_ITEM_LOGOS = {
   "movie:flix-vision": "./assets/logos/movie-apps/flix-vision.png",
   "movie:cinema-hq": "./assets/logos/movie-apps/cinema-hq.ico",
   "movie:cineplus": "./assets/logos/movie-apps/cineplus.png",
-  "movie:reezn": "./assets/logos/movie-apps/reezn.jpg"
+  "movie:reezn": "./assets/logos/movie-apps/reezn.jpg",
+  "gaming:vale": "./assets/logos/gaming/vale.png",
+  "gaming:swingverse": "./assets/logos/gaming/swingverse.ico",
+  "tv:smarttube": "./assets/logos/tv-apps/smarttube.png",
+  "tv:netmirror": "./assets/logos/tv-apps/netmirror.webp",
+  "tv:cricfy-tv": "./assets/logos/tv-apps/cricfy-tv.webp"
 };
