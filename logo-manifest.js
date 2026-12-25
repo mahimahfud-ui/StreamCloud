@@ -65,5 +65,7 @@ window.STREAMCLOUD_ITEM_LOGOS = {
   "gaming:swingverse": "./assets/logos/gaming/swingverse.ico",
   "tv:smarttube": "./assets/logos/tv-apps/smarttube.png",
   "tv:netmirror": "./assets/logos/tv-apps/netmirror.webp",
-  "tv:cricfy-tv": "./assets/logos/tv-apps/cricfy-tv.webp"
+  "tv:cricfy-tv": "./assets/logos/tv-apps/cricfy-tv.webp",
+  "gaming:gta-v-browser-game": "./assets/logos/gaming/gta-v-browser-game.png",
+  "gaming:shuto-edenfall": "./assets/logos/gaming/shuto-edenfall.webp"
 };
