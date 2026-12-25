@@ -1,0 +1,42 @@
+name: Fetch official StreamCloud logos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch-logos.mjs"
+      - "index.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: streamcloud-logo-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch-logos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download and validate official site/app logos
+        run: node scripts/fetch-logos.mjs
+      - name: Commit downloaded logo assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/logos logo-manifest.js
+          if git diff --cached --quiet; then
+            echo "No new logo assets to commit."
+          else
+            git commit -m "Fetch and cache official catalog logos"
+            git push
+          fi
